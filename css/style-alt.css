@@ -1,0 +1,172 @@
+/* ALT THEME — override CSS variables and select rules */
+/* Applied via [data-theme="alt"] on <body> */
+
+[data-theme="alt"] {
+    --bg: #f4f4f6;
+    --surface: #ffffff;
+    --surface2: #eaeaee;
+    --border: #d4d4dc;
+    --text: #1a1a24;
+    --text-dim: #6e6e80;
+    --accent: #3b3bff;
+    --accent-hover: #5252ff;
+    --danger: #dc3545;
+    --success: #28a745;
+    --radius: 10px;
+}
+
+[data-theme="alt"] .sidebar {
+    box-shadow: 2px 0 12px rgba(0,0,0,0.06);
+    border-right-color: transparent;
+}
+
+[data-theme="alt"] .sidebar-header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+}
+
+[data-theme="alt"] .sidebar-header h1 {
+    font-weight: 700;
+    font-size: 17px;
+}
+
+[data-theme="alt"] .canvas-area {
+    background: #e0e0e6;
+}
+
+[data-theme="alt"] #dropZone {
+    border-style: dashed;
+    background: var(--surface2);
+}
+
+[data-theme="alt"] #dropZone:hover,
+[data-theme="alt"] #dropZone.dragover {
+    background: rgba(59, 59, 255, 0.06);
+    border-color: var(--accent);
+}
+
+[data-theme="alt"] .algo-btn {
+    border-radius: 8px;
+    font-weight: 500;
+    background: var(--surface2);
+    border-color: var(--border);
+}
+
+[data-theme="alt"] .algo-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59, 59, 255, 0.25);
+}
+
+[data-theme="alt"] .param-row input[type="range"] {
+    background: var(--border);
+    height: 5px;
+    border-radius: 3px;
+}
+
+[data-theme="alt"] .param-row input[type="range"]::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    box-shadow: 0 1px 4px rgba(59,59,255,0.3);
+}
+
+[data-theme="alt"] .param-row select,
+[data-theme="alt"] .param-row input[type="number"] {
+    background: var(--surface2);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+[data-theme="alt"] .param-row input[type="color"] {
+    border-color: var(--border);
+    border-radius: 6px;
+}
+
+[data-theme="alt"] .btn {
+    background: var(--surface2);
+    border-color: var(--border);
+    color: var(--text);
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+[data-theme="alt"] .btn:hover {
+    border-color: var(--accent);
+    background: rgba(59, 59, 255, 0.08);
+}
+
+[data-theme="alt"] .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+[data-theme="alt"] .btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+[data-theme="alt"] .section {
+    border-bottom-color: var(--border);
+}
+
+[data-theme="alt"] .section-title {
+    color: var(--text-dim);
+    font-weight: 700;
+}
+
+[data-theme="alt"] .badge {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+}
+
+[data-theme="alt"] .accordion-header {
+    border-top-color: var(--border);
+    color: var(--text-dim);
+}
+
+[data-theme="alt"] .export-row select {
+    background: var(--surface2);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+[data-theme="alt"] .sidebar::-webkit-scrollbar-thumb {
+    background: var(--border);
+}
+
+[data-theme="alt"] .recording-indicator {
+    color: var(--danger);
+}
+
+/* Theme toggle button (always visible) */
+.theme-toggle {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 100;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    border: 1px solid rgba(128,128,128,0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: all 0.2s;
+    background: rgba(0,0,0,0.6);
+    color: #e0e0e8;
+}
+
+[data-theme="alt"] .theme-toggle {
+    background: rgba(255,255,255,0.85);
+    color: #1a1a24;
+    border-color: rgba(0,0,0,0.12);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.theme-toggle:hover {
+    transform: scale(1.05);
+}
