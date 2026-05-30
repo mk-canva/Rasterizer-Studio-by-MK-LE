@@ -3,19 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebGL Rasterizer Studio</title>
+    <title>PXLFX by MK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Silkscreen&family=Share+Tech+Mono&family=IBM+Plex+Mono:wght@400;700&family=Fira+Mono:wght@400;700&family=Source+Code+Pro:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&family=Roboto+Mono:wght@400;700&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/style-alt.css">
+    <link rel="stylesheet" href="css/style-doodle.css">
 </head>
 <body>
 <div class="app-layout">
     <aside class="sidebar">
         <div class="sidebar-header">
-            <h1>Rasterizer Studio</h1>
-            <div class="subtitle">WebGL Shader Rasterization Engine</div>
+            <img src="PXLFX logo white.png" alt="PXLFX" class="logo logo-dark">
+            <img src="PXLFX logo black.png" alt="PXLFX" class="logo logo-light">
+            <h1><span class="title-main">PXLFX</span><span class="title-sub">by MK</span></h1>
+            <div class="subtitle">Hi, I'm MK. I'm a graphic designer who didn't want to pay for a rasterizer, so I made my own. The code, the raster effects, the UI, the theming… everything. That's a completely normal thing to do, right? Anyway, enjoy PXLFX. ok bye</div>
         </div>
 
         <!-- File Input -->
@@ -31,13 +33,13 @@
 
         <!-- Algorithm Selection -->
         <div class="section">
-            <div class="section-title">Algorithm</div>
+            <div class="section-title">Cook It</div>
             <div class="algo-buttons">
-                <button class="algo-btn" data-algo="ascii">ASCII</button>
-                <button class="algo-btn" data-algo="dither">Ordered Dither</button>
-                <button class="algo-btn" data-algo="halftone">Halftone</button>
-                <button class="algo-btn active" data-algo="cmyk">CMYK Halftone</button>
-                <button class="algo-btn" data-algo="blueNoise">Blue Noise</button>
+                <div class="algo-row"><img class="algo-icon" src="CMYK HALFTONE.jpg" alt=""><button class="algo-btn active" data-algo="cmyk">CMYK Halftone</button></div>
+                <div class="algo-row"><img class="algo-icon" src="ASCII.jpg" alt=""><button class="algo-btn" data-algo="ascii">ASCII</button></div>
+                <div class="algo-row"><img class="algo-icon" src="ORDERED DITHER.jpg" alt=""><button class="algo-btn" data-algo="dither">Ordered Dither</button></div>
+                <div class="algo-row"><img class="algo-icon" src="HALFTONE.jpg" alt=""><button class="algo-btn" data-algo="halftone">Halftone</button></div>
+                <div class="algo-row"><img class="algo-icon" src="BLUE NOISE.jpg" alt=""><button class="algo-btn" data-algo="blueNoise">Blue Noise</button></div>
             </div>
         </div>
 
@@ -255,7 +257,7 @@
             </div>
             <div class="param-row">
                 <label>Contrast</label>
-                <input type="range" data-param="contrast" min="-20" max="20" step="0.1" value="1.2">
+                <input type="range" data-param="contrast" min="0.1" max="5.0" step="0.05" value="1.2">
                 <span class="val-display">1.2</span>
             </div>
             <div class="param-row">
@@ -280,33 +282,43 @@
             <div class="section-title">CMYK Halftone Parameters</div>
             <div class="param-row">
                 <label>Dot Size</label>
-                <input type="range" data-param="dotSize" min="2" max="100" step="1" value="6">
-                <span class="val-display">6</span>
+                <input type="range" data-param="dotSize" min="2" max="100" step="1" value="4">
+                <span class="val-display">4</span>
+            </div>
+            <div class="param-row">
+                <label>Dot Grain</label>
+                <input type="range" data-param="dotGrain" min="0" max="1.0" step="0.01" value="1.0">
+                <span class="val-display">1.0</span>
             </div>
             <div class="param-row">
                 <label>Contrast</label>
-                <input type="range" data-param="contrast" min="-20" max="20" step="0.1" value="1.0">
-                <span class="val-display">1.0</span>
+                <input type="range" data-param="contrast" min="0.1" max="5.0" step="0.05" value="0.6">
+                <span class="val-display">0.6</span>
             </div>
             <div class="param-row">
                 <label>Saturation</label>
-                <input type="range" data-param="saturation" min="0" max="3.0" step="0.05" value="1.0">
-                <span class="val-display">1.0</span>
+                <input type="range" data-param="saturation" min="0" max="3.0" step="0.05" value="1.15">
+                <span class="val-display">1.15</span>
             </div>
             <div class="param-row">
                 <label>Brightness</label>
-                <input type="range" data-param="brightness" min="0.1" max="3.0" step="0.05" value="1.0">
+                <input type="range" data-param="brightness" min="0.1" max="3.0" step="0.05" value="1.2">
+                <span class="val-display">1.2</span>
+            </div>
+            <div class="param-row">
+                <label>Film Grain</label>
+                <input type="range" data-param="grain" min="0" max="1.0" step="0.01" value="0.35">
+                <span class="val-display">0.35</span>
+            </div>
+            <div class="param-row">
+                <label>Global Sat.</label>
+                <input type="range" data-param="outputSaturation" min="0" max="3.0" step="0.05" value="1.0">
                 <span class="val-display">1.0</span>
             </div>
             <div class="param-row">
-                <label>Dot Gain</label>
-                <input type="range" data-param="dotGain" min="0" max="0.3" step="0.01" value="0.0">
-                <span class="val-display">0.0</span>
-            </div>
-            <div class="param-row">
-                <label>Grain</label>
-                <input type="range" data-param="grain" min="0" max="1.0" step="0.01" value="0">
-                <span class="val-display">0</span>
+                <label>Global Bright.</label>
+                <input type="range" data-param="outputBrightness" min="0.1" max="3.0" step="0.05" value="1.0">
+                <span class="val-display">1.0</span>
             </div>
             <div class="param-row">
                 <label>Channels</label>
@@ -387,7 +399,7 @@
             <div class="section-title">View</div>
             <div class="param-row">
                 <label>Zoom</label>
-                <input type="range" id="zoomSlider" min="1" max="16" step="0.1" value="1">
+                <input type="range" id="zoomSlider" min="0.1" max="50" step="0.1" value="1">
                 <span class="val-display" id="zoomDisplay">1.0x</span>
             </div>
             <div class="view-hint">Scroll to zoom &middot; Drag to pan</div>
@@ -495,6 +507,19 @@
                 <button class="btn btn-primary" id="exportPng">Export</button>
             </div>
         </div>
+
+        <!-- Canvas Background -->
+        <div class="section">
+            <div class="section-title">Canvas Background</div>
+            <div class="param-row">
+                <label>Color</label>
+                <input type="color" id="canvasBgColor" value="#000000">
+            </div>
+        </div>
+
+        <div class="sidebar-avatar">
+            <img src="mk pixel phone.png" alt="MK" class="avatar-img">
+        </div>
     </aside>
 
     <main class="canvas-area">
@@ -505,14 +530,20 @@
     </main>
 </div>
 
-<button class="theme-toggle" id="themeToggle">Light Theme</button>
+<button class="doodle-mode-toggle" id="modeToggle">Dark Mode</button>
 <script type="module" src="js/app.js"></script>
 <script>
-    const toggle = document.getElementById('themeToggle');
-    toggle.addEventListener('click', () => {
-        const isAlt = document.body.dataset.theme === 'alt';
-        document.body.dataset.theme = isAlt ? '' : 'alt';
-        toggle.textContent = isAlt ? 'Light Theme' : 'Dark Theme';
+    document.body.dataset.theme = 'doodle';
+    const modeToggle = document.getElementById('modeToggle');
+    modeToggle.addEventListener('click', () => {
+        const isDark = document.body.dataset.mode === 'dark';
+        document.body.dataset.mode = isDark ? '' : 'dark';
+        modeToggle.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    const canvasBgColor = document.getElementById('canvasBgColor');
+    canvasBgColor.addEventListener('input', () => {
+        document.querySelector('.canvas-area').style.background = canvasBgColor.value;
     });
 </script>
 </body>

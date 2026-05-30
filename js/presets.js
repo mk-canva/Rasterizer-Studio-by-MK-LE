@@ -131,8 +131,12 @@ export const PRESETS = {
     ],
     cmyk: [
         {
-            name: "Standard Print",
-            params: { dotSize: 6, cAngle: 0.262, mAngle: 1.309, yAngle: 1.571, kAngle: 0.785, contrast: 1.0, saturation: 1.0, brightness: 1.0, dotGain: 0.0, showChannels: 0 }
+            name: "MK Look 1",
+            params: { dotSize: 4, dotGrain: 1.0, cAngle: 0.262, mAngle: 1.309, yAngle: 1.571, kAngle: 0.785, contrast: 0.6, saturation: 1.15, brightness: 1.2, grain: 0.35, outputSaturation: 1.0, outputBrightness: 1.0, showChannels: 0 }
+        },
+        {
+            name: "MK Look 2",
+            params: { dotSize: 2, dotGrain: 1.0, cAngle: 0.262, mAngle: 1.309, yAngle: 1.571, kAngle: 0.785, contrast: 0.7, saturation: 1.15, brightness: 1.2, grain: 1.0, outputSaturation: 0.55, outputBrightness: 3.0, showChannels: 0 }
         },
         {
             name: "Vivid Print",

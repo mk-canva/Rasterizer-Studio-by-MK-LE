@@ -15,6 +15,9 @@ class RasterizerApp {
         this.sourceHeight = 0;
         this.algorithm = 'cmyk';
         this.params = {};
+        this.paramHistory = [];
+        this.paramHistoryIndex = -1;
+        this.maxHistory = 50;
         this.animating = false;
         this.animationId = null;
         this.recording = false;
@@ -41,11 +44,38 @@ class RasterizerApp {
         this.resizeCanvas();
         window.addEventListener('resize', () => this.resizeCanvas());
 
+        // Undo/Redo keyboard shortcut
+        window.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                this.undo();
+            } else if ((e.metaKey || e.ctrlKey) && e.key === 'z' && e.shiftKey) {
+                e.preventDefault();
+                this.redo();
+            } else if ((e.metaKey || e.ctrlKey) && e.key === 'y') {
+                e.preventDefault();
+                this.redo();
+            }
+        });
+
         // Regenerate font atlas once web fonts finish loading
         document.fonts.ready.then(() => {
             this.renderer.generateFontAtlas();
             this.render();
         });
+    }
+
+    clampPan() {
+        if (this.zoom <= 1) {
+            // When zoomed out, no panning needed
+            this.panX = 0;
+            this.panY = 0;
+        } else {
+            // Limit panning so the image edge can't go past the center of the viewport
+            const maxPan = (1 - 1 / this.zoom) * 0.5;
+            this.panX = Math.max(-maxPan, Math.min(maxPan, this.panX));
+            this.panY = Math.max(-maxPan, Math.min(maxPan, this.panY));
+        }
     }
 
     resizeCanvas() {
@@ -99,6 +129,21 @@ class RasterizerApp {
             if (e.dataTransfer.files.length) this.loadFile(e.dataTransfer.files[0]);
         });
 
+        // Allow drag & drop on the canvas area too
+        const canvasArea = this.canvas.parentElement;
+        canvasArea.addEventListener('dragover', e => {
+            e.preventDefault();
+            canvasArea.classList.add('dragover');
+        });
+        canvasArea.addEventListener('dragleave', () => {
+            canvasArea.classList.remove('dragover');
+        });
+        canvasArea.addEventListener('drop', e => {
+            e.preventDefault();
+            canvasArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length) this.loadFile(e.dataTransfer.files[0]);
+        });
+
         document.querySelectorAll('[data-algo]').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('[data-algo]').forEach(b => b.classList.remove('active'));
@@ -147,11 +192,13 @@ class RasterizerApp {
             if (this.sourceType === 'model' && this.controls.dragging) {
                 this.render();
             } else if (this._viewDragging) {
-                const dx = (e.clientX - this._dragStart.x) / this.canvas.clientWidth;
-                const dy = (e.clientY - this._dragStart.y) / this.canvas.clientHeight;
-                // Drag direction: drag right = image moves right
+                // Click-drag: move image with cursor, high sensitivity
+                const sensitivity = 3.0;
+                const dx = (e.clientX - this._dragStart.x) / this.canvas.clientWidth * sensitivity;
+                const dy = (e.clientY - this._dragStart.y) / this.canvas.clientHeight * sensitivity;
                 this.panX = this._dragStartPan.x - dx / this.zoom;
-                this.panY = this._dragStartPan.y + dy / this.zoom;
+                this.panY = this._dragStartPan.y - dy / this.zoom;
+                this.clampPan();
                 this.render();
             }
         });
@@ -177,21 +224,17 @@ class RasterizerApp {
             e.preventDefault();
 
             if (e.ctrlKey) {
-                // Pinch-to-zoom on trackpad
-                const delta = e.deltaY > 0 ? 0.95 : 1.05;
-                this.zoom = Math.max(1, Math.min(16, this.zoom * delta));
-                if (this.zoom <= 1.01) { this.zoom = 1; this.panX = 0; this.panY = 0; }
+                // Pinch-to-zoom on trackpad — fast response
+                const strength = Math.abs(e.deltaY) * 0.01;
+                const delta = e.deltaY > 0 ? 1 / (1 + strength) : 1 + strength;
+                this.zoom = Math.max(0.1, Math.min(50, this.zoom * delta));
+                this.clampPan();
                 this.syncZoomUI();
-            } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 0.5 && e.deltaX !== 0) {
-                // Two-finger drag on trackpad (has horizontal component) = pan
-                this.panX += e.deltaX / (this.canvas.clientWidth * this.zoom);
-                this.panY -= e.deltaY / (this.canvas.clientHeight * this.zoom);
             } else {
-                // Mouse scroll wheel (vertical only, no deltaX) = zoom
-                const delta = e.deltaY > 0 ? 0.9 : 1.1;
-                this.zoom = Math.max(1, Math.min(16, this.zoom * delta));
-                if (this.zoom <= 1.01) { this.zoom = 1; this.panX = 0; this.panY = 0; }
-                this.syncZoomUI();
+                // Two-finger drag on trackpad = pan only (never zoom)
+                this.panX += e.deltaX / (this.canvas.clientWidth * this.zoom);
+                this.panY += e.deltaY / (this.canvas.clientHeight * this.zoom);
+                this.clampPan();
             }
 
             this.canvas.style.cursor = this.zoom > 1 ? 'grab' : '';
@@ -356,6 +399,7 @@ class RasterizerApp {
         if (!preset) return;
         this.params = { ...this.params, ...preset.params };
         this.syncUIFromParams(this.algorithm);
+        this.saveParamState();
         this.render();
     }
 
@@ -365,6 +409,7 @@ class RasterizerApp {
         if (preset) {
             this.params = { ...preset.params, useGradientMap: this.params.useGradientMap || false };
             this.syncUIFromParams(this.algorithm);
+            this.saveParamState();
         }
     }
 
@@ -391,7 +436,36 @@ class RasterizerApp {
                 this.render();
             };
             el.addEventListener('input', handler);
+            // Save undo state on change (mouse release / final value)
+            el.addEventListener('change', () => this.saveParamState());
         });
+    }
+
+    saveParamState() {
+        // Trim any redo history beyond current index
+        this.paramHistory = this.paramHistory.slice(0, this.paramHistoryIndex + 1);
+        // Save a deep copy of current params
+        this.paramHistory.push(JSON.parse(JSON.stringify(this.params)));
+        if (this.paramHistory.length > this.maxHistory) {
+            this.paramHistory.shift();
+        }
+        this.paramHistoryIndex = this.paramHistory.length - 1;
+    }
+
+    undo() {
+        if (this.paramHistoryIndex <= 0) return;
+        this.paramHistoryIndex--;
+        this.params = JSON.parse(JSON.stringify(this.paramHistory[this.paramHistoryIndex]));
+        this.syncUIFromParams(this.algorithm);
+        this.render();
+    }
+
+    redo() {
+        if (this.paramHistoryIndex >= this.paramHistory.length - 1) return;
+        this.paramHistoryIndex++;
+        this.params = JSON.parse(JSON.stringify(this.paramHistory[this.paramHistoryIndex]));
+        this.syncUIFromParams(this.algorithm);
+        this.render();
     }
 
     syncUIFromParams(algo) {

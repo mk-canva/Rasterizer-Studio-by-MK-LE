@@ -1,0 +1,336 @@
+/* RETRO THEME — vibrant Y2K / Win95 aesthetic */
+/* Applied via [data-theme="retro"] on <body> */
+
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Press+Start+2P&display=swap');
+
+[data-theme="retro"] {
+    --bg: #c8a2ff;
+    --surface: #e8d0ff;
+    --surface2: #f0e0ff;
+    --border: #2a1a3a;
+    --text: #1a0a2a;
+    --text-dim: #6a4a8a;
+    --accent: #ff4ea0;
+    --accent-hover: #ff2a80;
+    --danger: #ff3366;
+    --success: #44ff88;
+    --radius: 0px;
+}
+
+[data-theme="retro"] body,
+[data-theme="retro"] {
+    font-family: 'Silkscreen', monospace;
+    image-rendering: pixelated;
+}
+
+/* Pixelated look for all text */
+[data-theme="retro"] * {
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+}
+
+/* Sidebar */
+[data-theme="retro"] .sidebar {
+    background: var(--surface);
+    border-right: 4px solid var(--border);
+    box-shadow: 4px 0 0 #ff80cc;
+}
+
+[data-theme="retro"] .sidebar::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 0;
+}
+
+/* Header — vibrant title bar */
+[data-theme="retro"] .sidebar-header {
+    background: linear-gradient(90deg, #6a00ff, #ff00aa, #ffaa00);
+    border-bottom: 4px solid var(--border);
+    padding: 12px 16px;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+}
+
+[data-theme="retro"] .sidebar-header h1 {
+    color: #ffffff;
+    font-family: 'Press Start 2P', monospace;
+    font-weight: 700;
+    font-size: 11px;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 rgba(255,255,255,0.2);
+    letter-spacing: 0px;
+}
+
+[data-theme="retro"] .sidebar-header .subtitle {
+    color: #ffee88;
+    font-size: 9px;
+    font-family: 'Silkscreen', monospace;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+
+[data-theme="retro"] .logo {
+    filter: brightness(0) invert(1) drop-shadow(2px 2px 0 #000);
+}
+
+/* Canvas area */
+[data-theme="retro"] .canvas-area {
+    background: #9a6aff;
+    border: 4px inset #cc88ff;
+}
+
+/* Sections */
+[data-theme="retro"] .section {
+    border-bottom: 3px solid var(--border);
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,0.03) 2px,
+        rgba(255,255,255,0.03) 4px
+    );
+}
+
+[data-theme="retro"] .section-title {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+}
+
+/* Drop zone */
+[data-theme="retro"] #dropZone {
+    border: 4px dashed var(--accent);
+    border-radius: 0;
+    background: #fff0fa;
+    box-shadow: 4px 4px 0 var(--border);
+}
+
+[data-theme="retro"] #dropZone:hover,
+[data-theme="retro"] #dropZone.dragover {
+    background: #ffccee;
+    border-color: #ffaa00;
+    box-shadow: 4px 4px 0 var(--accent);
+}
+
+/* Algorithm buttons — chunky pixel buttons */
+[data-theme="retro"] .algo-btn {
+    border: 3px solid var(--border);
+    border-radius: 0;
+    background: #ffee55;
+    color: var(--border);
+    font-weight: 700;
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+    box-shadow: 3px 3px 0 var(--border);
+    text-shadow: none;
+}
+
+[data-theme="retro"] .algo-btn:hover {
+    background: #ffff88;
+    border-color: var(--accent);
+}
+
+[data-theme="retro"] .algo-btn:active {
+    box-shadow: 0px 0px 0 var(--border);
+    transform: translate(3px, 3px);
+}
+
+[data-theme="retro"] .algo-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--border);
+    box-shadow: inset 3px 3px 0 rgba(0,0,0,0.3);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+
+/* Param controls */
+[data-theme="retro"] .param-row label {
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+[data-theme="retro"] .param-row input[type="range"] {
+    background: #ffcc66;
+    border: 3px solid var(--border);
+    height: 10px;
+    border-radius: 0;
+}
+
+[data-theme="retro"] .param-row input[type="range"]::-webkit-slider-thumb {
+    width: 16px;
+    height: 22px;
+    border-radius: 0;
+    background: var(--accent);
+    border: 3px solid var(--border);
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+}
+
+[data-theme="retro"] .param-row select,
+[data-theme="retro"] .param-row input[type="number"] {
+    background: #fff0fa;
+    border: 3px solid var(--border);
+    border-radius: 0;
+    color: var(--text);
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.1);
+}
+
+[data-theme="retro"] .param-row input[type="color"] {
+    border: 3px solid var(--border);
+    border-radius: 0;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+}
+
+[data-theme="retro"] .val-display {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 10px;
+}
+
+/* Buttons — chunky pixel style */
+[data-theme="retro"] .btn {
+    background: #88ddff;
+    border: 3px solid var(--border);
+    border-radius: 0;
+    color: var(--border);
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--border);
+}
+
+[data-theme="retro"] .btn:hover {
+    background: #aaeeff;
+    border-color: var(--accent);
+}
+
+[data-theme="retro"] .btn:active {
+    box-shadow: 0px 0px 0 var(--border);
+    transform: translate(3px, 3px);
+}
+
+[data-theme="retro"] .btn-primary {
+    background: var(--accent);
+    border-color: var(--border);
+    color: #fff;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+
+[data-theme="retro"] .btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+[data-theme="retro"] .btn-danger {
+    background: #ffaaaa;
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* Badge */
+[data-theme="retro"] .badge {
+    background: #ffee55;
+    border: 3px solid var(--border);
+    border-radius: 0;
+    color: var(--border);
+    box-shadow: 3px 3px 0 var(--border);
+    backdrop-filter: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+}
+
+/* Accordion */
+[data-theme="retro"] .accordion-header {
+    border-top: 3px solid var(--border);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 11px;
+}
+
+/* Export row */
+[data-theme="retro"] .export-row select {
+    background: #fff0fa;
+    border: 3px solid var(--border);
+    border-radius: 0;
+    color: var(--text);
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+}
+
+/* Preset row */
+[data-theme="retro"] .preset-row select {
+    background: #fff0fa;
+    border: 3px solid var(--border);
+    border-radius: 0;
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+}
+
+/* Recording indicator */
+[data-theme="retro"] .recording-indicator {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+/* Scrollbar — chunky pixel scrollbar */
+[data-theme="retro"] .sidebar::-webkit-scrollbar {
+    width: 18px;
+}
+
+[data-theme="retro"] .sidebar::-webkit-scrollbar-track {
+    background: #d8b0ff;
+    border-left: 3px solid var(--border);
+}
+
+[data-theme="retro"] .sidebar::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border: 3px solid var(--border);
+    border-radius: 0;
+}
+
+/* Theme toggle in doodle mode */
+[data-theme="retro"] .theme-toggle {
+    background: #ffee55;
+    color: var(--border);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--border);
+    font-family: 'Silkscreen', monospace;
+    font-weight: 700;
+    font-size: 10px;
+    backdrop-filter: none;
+}
+
+[data-theme="retro"] .theme-toggle:hover {
+    background: #ffff88;
+    transform: none;
+}
+
+[data-theme="retro"] .theme-toggle:active {
+    box-shadow: 0px 0px 0 var(--border);
+    transform: translate(3px, 3px);
+}
+
+/* Logo — white logo with pixel shadow for title bar */
+[data-theme="retro"] .logo-dark { display: none; }
+[data-theme="retro"] .logo-light { display: block; }
+[data-theme="retro"] .logo {
+    filter: brightness(0) invert(1) drop-shadow(2px 2px 0 #000);
+    image-rendering: pixelated;
+}
+
+/* Source info */
+[data-theme="retro"] #sourceInfo {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Drop zone text */
+[data-theme="retro"] #dropZone .drop-label {
+    color: var(--text);
+    font-weight: 700;
+}
+
+[data-theme="retro"] #dropZone .formats {
+    color: var(--text-dim);
+}

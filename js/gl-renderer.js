@@ -296,6 +296,7 @@ export class GLRenderer {
             this.setUniform(prog, 'u_noiseSize', '2f', [64, 64]);
         } else if (algorithm === 'cmyk') {
             this.setUniform(prog, 'u_dotSize', '1f', params.dotSize || 6);
+            this.setUniform(prog, 'u_dotGrain', '1f', params.dotGrain ?? 0.0);
             this.setUniform(prog, 'u_cAngle', '1f', params.cAngle || 0.262);
             this.setUniform(prog, 'u_mAngle', '1f', params.mAngle || 1.309);
             this.setUniform(prog, 'u_yAngle', '1f', params.yAngle || 1.571);
@@ -305,6 +306,8 @@ export class GLRenderer {
             this.setUniform(prog, 'u_brightness', '1f', params.brightness ?? 1.0);
             this.setUniform(prog, 'u_grain', '1f', params.grain ?? 0.0);
             this.setUniform(prog, 'u_dotGain', '1f', params.dotGain || 0.0);
+            this.setUniform(prog, 'u_outputSaturation', '1f', params.outputSaturation ?? 1.0);
+            this.setUniform(prog, 'u_outputBrightness', '1f', params.outputBrightness ?? 1.0);
             this.setUniform(prog, 'u_showChannels', '1i', params.showChannels || 0);
             gl.activeTexture(gl.TEXTURE1);
             gl.bindTexture(gl.TEXTURE_2D, this.blueNoiseTexture);

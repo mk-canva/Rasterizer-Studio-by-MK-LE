@@ -476,11 +476,9 @@ void main(){
     vec3 adjusted = adjustHSV(src.rgb, u_saturation, u_brightness);
     float lum = dot(adjusted, vec3(0.299, 0.587, 0.114));
     // Convert to ink (darkness), apply contrast via power curve
-    // Positive contrast: gamma = 1/contrast (dots grow)
-    // Zero/negative: gamma = 1 + abs(contrast) (dots shrink, go lighter)
+    // Higher contrast shrinks dots, revealing original image
     float ink = 1.0 - lum;
-    float htGamma = u_contrast > 0.0 ? 1.0 / u_contrast : 1.0 + abs(u_contrast);
-    ink = clamp(pow(ink, htGamma), 0.0, 1.0);
+    ink = clamp(pow(ink, u_contrast), 0.0, 1.0);
 
     // Fine film grain — per-pixel hash, no tiling
     float noise = fract(sin(dot(pixelCoord, vec2(12.9898, 78.233))) * 43758.5453);
@@ -528,6 +526,7 @@ in vec2 v_uv;
 uniform sampler2D u_texture;
 uniform vec2 u_resolution;
 uniform float u_dotSize;
+uniform float u_dotGrain;
 uniform float u_cAngle;
 uniform float u_mAngle;
 uniform float u_yAngle;
@@ -537,6 +536,8 @@ uniform float u_saturation;
 uniform float u_brightness;
 uniform float u_grain;
 uniform float u_dotGain;
+uniform float u_outputSaturation;
+uniform float u_outputBrightness;
 uniform int u_showChannels;
 uniform sampler2D u_blueNoise;
 uniform vec2 u_noiseSize;
@@ -551,24 +552,82 @@ mat2 rotate2d(float a){
     return mat2(c, -s, s, c);
 }
 
-float halftone(vec2 uv, float angle, float value){
-    vec2 rotated = rotate2d(angle) * uv;
-    vec2 cellUV = fract(rotated / u_dotSize);
-    float d = length(cellUV - 0.5);
-    float val = clamp(value + u_dotGain, 0.0, 1.0);
-    float radius = sqrt(val) * 0.71;
-    return smoothstep(radius + 0.02, radius - 0.02, d);
+// Per-cell hash — returns 0..1 from grid position
+float cellHash(vec2 cell, float seed){
+    return fract(sin(dot(cell + seed, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-// Fine film grain — per-pixel hash noise, no tiling artifacts
-float filmGrain(vec2 coord, float seed){
+// High-freq pixel noise
+float pixNoise(vec2 p, float seed){
+    return fract(sin(dot(p + seed, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float halftone(vec2 uv, float angle, float value){
+    vec2 rotated = rotate2d(angle) * uv;
+    vec2 cell = floor(rotated / u_dotSize);
+    vec2 cellUV = fract(rotated / u_dotSize);
+
+    // Per-cell random for subtle variation
+    float h1 = cellHash(cell, 0.0);
+
+    // Clean circular distance
+    float dist = length(cellUV - 0.5);
+
+    // Subtle size variation per cell
+    float sizeVar = 1.0 + (h1 - 0.5) * 0.06;
+    float radius = sqrt(clamp(value, 0.0, 1.0)) * 0.71 * sizeVar;
+
+    if(u_dotGrain > 0.001 && radius > 0.02){
+        // Spray paint mode — stochastic scattered pixels at edges
+        // Spray width scales with dot radius so tiny dots don't spray
+        float sprayWidth = radius * (0.15 + u_dotGrain * 0.5);
+
+        // Probability of ink: 1.0 at center, falls off past radius
+        float edgeDist = dist - radius;
+        float coreEnd = -sprayWidth * 0.3;
+        float prob = smoothstep(sprayWidth, coreEnd, edgeDist);
+
+        // Multi-frequency noise for organic scatter
+        float n1 = pixNoise(rotated * 3.0, h1);
+        float n2 = pixNoise(rotated * 7.0, h1 + 1.7);
+        float n3 = pixNoise(rotated * 13.0, h1 + 4.3);
+        float scatter = n1 * 0.4 + n2 * 0.35 + n3 * 0.25;
+
+        // Binary threshold: pixel is ink or paper
+        float inkDot = step(scatter, prob);
+
+        return inkDot;
+    } else {
+        // Clean mode — sharp circles
+        float softness = 0.015 + radius * 0.015;
+        return smoothstep(radius + softness, radius - softness * 0.3, dist);
+    }
+}
+
+// Film grain — emulates fine silver halide grain clusters
+// Multiple octaves at different scales create organic, soft grain
+// that feels photographic rather than digital
+float filmGrainOctave(vec2 coord, float seed){
     return fract(sin(dot(coord + seed, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-float grainHalftone(vec2 uv, float angle, float value, float noise){
-    float geom = halftone(uv, angle, value);
-    float noiseDither = step(noise, value);
-    return mix(geom, noiseDither, u_grain);
+float filmGrain(vec2 coord, float seed){
+    // Fine grain — high frequency detail
+    float fine = filmGrainOctave(coord, seed);
+    // Medium grain — clustered feel, like actual film grain clumps
+    float med = filmGrainOctave(coord * 0.5 + 17.3, seed + 3.7);
+    // Coarse — very soft underlying variation
+    float coarse = filmGrainOctave(coord * 0.2 + 41.1, seed + 7.1);
+
+    // Blend: mostly fine detail, shaped by medium clusters,
+    // with subtle coarse variation for organic feel
+    // This creates grain that clumps naturally like silver halide
+    float grain = fine * 0.45 + med * 0.35 + coarse * 0.20;
+
+    // Soften the distribution — push toward center, reduce extremes
+    // This avoids harsh black/white speckles
+    grain = grain * grain * (3.0 - 2.0 * grain); // smoothstep-like S-curve
+    return grain - 0.5;
 }
 
 void main(){
@@ -585,37 +644,28 @@ void main(){
     float c_val = 1.0 - rgb.r;
     float m_val = 1.0 - rgb.g;
     float y_val = 1.0 - rgb.b;
-    float k = min(min(c_val, m_val), y_val) * 0.5;
 
-    // Apply contrast to ink values — this expands/shrinks the dots per channel
-    // Positive contrast: gamma = 1/contrast (dots grow)
-    // Zero/negative: gamma = 1 + abs(contrast) (dots shrink, go lighter)
-    float gamma = u_contrast > 0.0 ? 1.0 / u_contrast : 1.0 + abs(u_contrast);
-    c_val = clamp(pow(c_val, gamma), 0.0, 1.0);
-    m_val = clamp(pow(m_val, gamma), 0.0, 1.0);
-    y_val = clamp(pow(y_val, gamma), 0.0, 1.0);
-    k = clamp(pow(k, gamma), 0.0, 1.0);
+    // K — only appears in dark shadow tones
+    // Suppress on highlights/midtones, activate in shadows
+    float kRaw = min(min(c_val, m_val), y_val);
+    float srcSat = 1.0 - (kRaw / max(max(c_val, max(m_val, y_val)), 0.001));
+    float srcLuma = dot(rgb, vec3(0.299, 0.587, 0.114));
+    float shadowMask = smoothstep(0.45, 0.15, srcLuma);
+    float k = kRaw * (1.0 - srcSat * 0.85) * shadowMask;
+
+    // Apply contrast — higher values shrink dots, revealing original image
+    // pow(ink, contrast): contrast=1 normal, >1 dots shrink, <1 dots grow
+    c_val = clamp(pow(c_val, u_contrast), 0.0, 1.0);
+    m_val = clamp(pow(m_val, u_contrast), 0.0, 1.0);
+    y_val = clamp(pow(y_val, u_contrast), 0.0, 1.0);
+    k = clamp(pow(k, u_contrast), 0.0, 1.0);
 
     vec2 pixelCoord = zoomedUV * u_resolution;
 
-    // Fine film grain per channel — unique hash per pixel, no tiling
-    float noiseC = filmGrain(pixelCoord, 0.0);
-    float noiseM = filmGrain(pixelCoord, 1.37);
-    float noiseY = filmGrain(pixelCoord, 2.71);
-    float noiseK = filmGrain(pixelCoord, 3.93);
-
-    float cDot, mDot, yDot, kDot;
-    if(u_grain > 0.01){
-        cDot = grainHalftone(pixelCoord, u_cAngle, c_val, noiseC);
-        mDot = grainHalftone(pixelCoord, u_mAngle, m_val, noiseM);
-        yDot = grainHalftone(pixelCoord, u_yAngle, y_val, noiseY);
-        kDot = grainHalftone(pixelCoord, u_kAngle, k, noiseK);
-    } else {
-        cDot = halftone(pixelCoord, u_cAngle, c_val);
-        mDot = halftone(pixelCoord, u_mAngle, m_val);
-        yDot = halftone(pixelCoord, u_yAngle, y_val);
-        kDot = halftone(pixelCoord, u_kAngle, k);
-    }
+    float cDot = halftone(pixelCoord, u_cAngle, c_val);
+    float mDot = halftone(pixelCoord, u_mAngle, m_val);
+    float yDot = halftone(pixelCoord, u_yAngle, y_val);
+    float kDot = halftone(pixelCoord, u_kAngle, k);
 
     // Build result: start from white, subtract each channel's dot
     vec3 result = vec3(1.0);
@@ -627,13 +677,60 @@ void main(){
     if(u_showChannels == 0 || u_showChannels == 3)
         result.b -= yDot;
     if(u_showChannels == 0 || u_showChannels == 4)
-        result -= vec3(kDot);
+        result *= 1.0 - kDot * 0.85;
 
     result = clamp(result, 0.0, 1.0);
 
     if(u_useGradientMap == 1){
         float lum = dot(result, vec3(0.299, 0.587, 0.114));
         result = texture(u_gradientMap, vec2(lum, 0.5)).rgb;
+    }
+
+    // Output color saturation — subtle faded print look
+    float fadeAmt = 1.0 - u_outputSaturation;
+
+    // 1. Desaturate toward luminance
+    float outLuma = dot(result, vec3(0.299, 0.587, 0.114));
+    result = mix(vec3(outLuma), result, u_outputSaturation);
+
+    // 2. Gentle black lift — shadows go slightly gray, not crushed
+    float blackLift = fadeAmt * 0.06;
+    result = result * (1.0 - blackLift) + blackLift;
+
+    // 3. Subtle highlight push
+    float highlightPush = fadeAmt * 0.04;
+    result = result + (1.0 - result) * highlightPush;
+
+    // Output brightness — adjusts final composited image brightness
+    result *= u_outputBrightness;
+
+    result = clamp(result, 0.0, 1.0);
+
+    // Film grain — photographic silver halide emulation
+    // Luminance-biased, zone-aware, integrates with image texture
+    if(u_grain > 0.001){
+        // Primary grain — luminance channel (monochrome, like real film)
+        float grainL = filmGrain(pixelCoord, 0.0);
+        // Very subtle chroma grain — much weaker, prevents sterile look
+        float grainCr = filmGrain(pixelCoord, 5.19);
+        float grainCb = filmGrain(pixelCoord, 9.43);
+
+        // Zone mask — grain everywhere, slightly stronger in mid-tones
+        float lumR = dot(result, vec3(0.299, 0.587, 0.114));
+        float midBoost = 1.0 - pow(2.0 * lumR - 1.0, 2.0) * 0.25;
+        float zoneMask = midBoost;
+
+        // Luminance grain — the primary texture
+        float grainStrength = u_grain * 0.25 * zoneMask;
+        result += vec3(grainL) * grainStrength;
+
+        // Chroma grain — very subtle color shift (10% of luminance grain)
+        // Mimics slight dye coupler variation in color film
+        float chromaStrength = grainStrength * 0.1;
+        result.r += grainCr * chromaStrength;
+        result.b += grainCb * chromaStrength;
+
+        result = clamp(result, 0.0, 1.0);
     }
 
     fragColor = vec4(result, 1.0);
