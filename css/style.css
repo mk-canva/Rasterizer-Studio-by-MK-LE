@@ -180,6 +180,8 @@ body {
 .algo-icon {
     width: 36px;
     min-width: 36px;
+    height: 36px;
+    max-height: 36px;
     object-fit: cover;
     border-radius: 4px;
     border: 1px solid var(--border);
@@ -482,7 +484,9 @@ body {
 
 .avatar-img {
     width: 120px;
+    max-width: 120px;
     height: auto;
+    max-height: 160px;
     image-rendering: pixelated;
     border: 2px solid #000;
 }
