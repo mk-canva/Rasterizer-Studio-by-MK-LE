@@ -58,11 +58,28 @@ class RasterizerApp {
             }
         });
 
+        // Load default test image
+        this.loadDefaultImage();
+
         // Regenerate font atlas once web fonts finish loading
         document.fonts.ready.then(() => {
             this.renderer.generateFontAtlas();
             this.render();
         });
+    }
+
+    loadDefaultImage() {
+        const img = new Image();
+        img.onload = () => {
+            this.sourceType = 'image';
+            this.sourceWidth = img.naturalWidth;
+            this.sourceHeight = img.naturalHeight;
+            this.resizeCanvas();
+            this.renderer.uploadTexture(img);
+            document.getElementById('sourceInfo').textContent = `Image: PXLFX Test Image.jpg`;
+            this.render();
+        };
+        img.src = 'PXLFX Test Image.jpg';
     }
 
     clampPan() {

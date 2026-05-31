@@ -124,6 +124,10 @@ vec3 posterize(vec3 c, float levels){
 
 void main(){
     vec2 zoomedUV = (v_uv - 0.5) / u_zoom + 0.5 + u_panOffset;
+    if(zoomedUV.x < 0.0 || zoomedUV.x > 1.0 || zoomedUV.y < 0.0 || zoomedUV.y > 1.0){
+        fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
     vec2 cellSizePx = vec2(u_cellSize);
     vec2 cell = floor(zoomedUV * u_resolution / cellSizePx);
     vec2 cellUV = fract(zoomedUV * u_resolution / cellSizePx);
@@ -356,6 +360,10 @@ float computeThreshold(vec2 fPos, vec2 blockPos){
 
 void main(){
     vec2 zoomedUV = (v_uv - 0.5) / u_zoom + 0.5 + u_panOffset;
+    if(zoomedUV.x < 0.0 || zoomedUV.x > 1.0 || zoomedUV.y < 0.0 || zoomedUV.y > 1.0){
+        fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
 
     // Pixelate: snap UV to the center of each pixel block
     // Every pixel in a block samples the same color = chunky pixel look
@@ -462,6 +470,10 @@ float halftonePattern(vec2 uv, float ink, int shape){
 void main(){
     // Apply zoom and pan to UV
     vec2 zoomedUV = (v_uv - 0.5) / u_zoom + 0.5 + u_panOffset;
+    if(zoomedUV.x < 0.0 || zoomedUV.x > 1.0 || zoomedUV.y < 0.0 || zoomedUV.y > 1.0){
+        fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
     float dotSpacing = u_dotSize;
     vec2 pixelCoord = zoomedUV * u_resolution;
     vec2 rotated = rotate2d(u_angle) * pixelCoord;
@@ -633,6 +645,13 @@ float filmGrain(vec2 coord, float seed){
 void main(){
     // Apply zoom and pan to UV
     vec2 zoomedUV = (v_uv - 0.5) / u_zoom + 0.5 + u_panOffset;
+
+    // Discard pixels outside artwork bounds when zoomed out
+    if(zoomedUV.x < 0.0 || zoomedUV.x > 1.0 || zoomedUV.y < 0.0 || zoomedUV.y > 1.0){
+        fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
+
     vec4 src = texture(u_texture, zoomedUV);
     // Apply brightness and saturation to source
     vec3 rgb = src.rgb * u_brightness;
@@ -757,6 +776,10 @@ out vec4 fragColor;
 
 void main(){
     vec2 zoomedUV = (v_uv - 0.5) / u_zoom + 0.5 + u_panOffset;
+    if(zoomedUV.x < 0.0 || zoomedUV.x > 1.0 || zoomedUV.y < 0.0 || zoomedUV.y > 1.0){
+        fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
     vec4 src = texture(u_texture, zoomedUV);
     float lum = dot(src.rgb, vec3(0.299, 0.587, 0.114));
 

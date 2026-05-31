@@ -2,7 +2,7 @@ export const PRESETS = {
     ascii: [
         {
             name: "Original Colors",
-            params: { cellSize: 12, charSet: 0, colorMode: 3, fgColor: [0.2, 0.2, 0.2], bgColor: [1.0, 1.0, 1.0], invert: 0, brightness: 1.2, contrast: 1.0, saturation: 1.0, colorLimiter: 15 }
+            params: { cellSize: 12, charSet: 0, colorMode: 3, fgColor: [1.0, 1.0, 1.0], bgColor: [1.0, 1.0, 1.0], invert: 0, brightness: 1.2, contrast: 1.0, saturation: 2.99, colorLimiter: 15 }
         },
         {
             name: "Classic Terminal",
@@ -132,7 +132,7 @@ export const PRESETS = {
     cmyk: [
         {
             name: "MK Look 1",
-            params: { dotSize: 4, dotGrain: 1.0, cAngle: 0.262, mAngle: 1.309, yAngle: 1.571, kAngle: 0.785, contrast: 0.6, saturation: 1.15, brightness: 1.2, grain: 0.35, outputSaturation: 1.0, outputBrightness: 1.0, showChannels: 0 }
+            params: { dotSize: 11, dotGrain: 1.0, cAngle: 0.262, mAngle: 1.309, yAngle: 1.571, kAngle: 0.785, contrast: 3.15, saturation: 1.7, brightness: 1.5, grain: 1.0, outputSaturation: 0.8, outputBrightness: 1.25, showChannels: 0 }
         },
         {
             name: "MK Look 2",
